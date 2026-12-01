@@ -16,6 +16,8 @@ Mục tiêu P95 không vượt quá 250 ms nhằm hỗ trợ quá trình phân l
 
 ## 2. Nút thắt và nguồn số liệu
 
+Bước nhận ảnh từ camera qua load balancer đến API có thể bị giới hạn bởi I/O mạng. Thời gian nhận đủ ảnh phụ thuộc vào kích thước ảnh, băng thông khả dụng và độ trễ đường truyền. Sau đó, CPU giải mã và tiền xử lý ảnh, còn GPU chạy suy luận ResNet-18. Khi kiểm thử tải, cần đo riêng P95 thời gian tải ảnh để đối chiếu với ngân sách **30 ms** cho bước nhận ảnh.
+
 - S1 đo **5.080,4 ảnh/s** ở batch 64 và cold start **0,197 s** trên RTX 4060 Laptop. [Export S1](../../results/s1.json)
 - S2 ghi P95 chờ **1 s** với policy hàng đợi và **200 s** với policy CPU. Đây là thời gian chờ trong mô phỏng. [Export S2](../../results/s2.json)
 

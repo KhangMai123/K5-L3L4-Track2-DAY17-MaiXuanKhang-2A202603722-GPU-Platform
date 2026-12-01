@@ -78,6 +78,8 @@ Ba quyết định có thể phân tích trong báo cáo:
 | Tăng inference batch lên 64 | Throughput đạt 5.080,4 ảnh/s |
 | Autoscaling theo queue | P95 chờ giảm từ 200 xuống 1 giây trong mô phỏng |
 
+Nếu tải đỉnh tăng từ **1.000 lên 1.200 request/s**, tầng tiền xử lý vẫn nhận toàn bộ lưu lượng. Với năng lực **250 request/s mỗi replica** và mức sử dụng mục tiêu **70%**, số replica CPU cần thiết là **⌈1.200 ÷ (250 × 0,70)⌉ = 7**, tăng từ **6 replica** ở tải thiết kế. [Giả định sizing](../../submission/s3/design.yaml)
+
 ## 5. Khó khăn và cách xử lý
 
 Các vấn đề có bằng chứng hoặc cơ sở từ những file hiện tại gồm:
