@@ -1,0 +1,36 @@
+{
+  "w": "w1",
+  "mode": "processes",
+  "seconds": {
+    "1": 1.651982000010321,
+    "2": 0.956017000018619,
+    "4": 0.6340559000091162,
+    "8": 0.5306672000151593
+  },
+  "time": 1796117597.242699,
+  "fingerprint": {
+    "python": "3.11.18",
+    "os": "Windows 10",
+    "machine": "AMD64",
+    "cpu_count": 16,
+    "node_hash": "9bd88f2485ac",
+    "time": 1796117597.2602048,
+    "nvidia_smi": {
+      "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "driver": "621.40",
+      "memory": "8188 MiB",
+      "uuid_hash": "08af81a1fc6c"
+    },
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "torch_hip": null,
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "capability": [
+      8,
+      9
+    ],
+    "cudnn": 92400,
+    "mps_available": false
+  }
+}

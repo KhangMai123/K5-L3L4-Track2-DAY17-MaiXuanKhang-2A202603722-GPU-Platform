@@ -50,15 +50,34 @@ def policy_cpu(obs: Obs, mem: dict) -> int:
 
 
 def policy_queue(obs: Obs, mem: dict) -> int:
-    """TODO (section 2, stage 6): scale on the work that is waiting, not on CPU.
+    """Scale on backlog and approximate arrivals, with delayed scale-down."""
+    current = max(MIN_WORKERS, min(MAX_WORKERS, obs.ready + obs.starting))
+    cold_s = max(0.0, obs.cold_s)
+    prev_t, prev_waiting, prev_ready = mem.get(
+        "previous", (obs.t - DECIDE_EVERY, 0, obs.ready)
+    )
+    mem["previous"] = (obs.t, obs.waiting, obs.ready)
 
-    Things a good answer thinks about (no formula given on purpose):
-      * how much work one worker clears per decision interval
-      * workers that are still starting will help soon, but not now
-      * a burst that lasts less than one cold start
-      * scaling down too eagerly, then paying the cold start again
-    """
-    raise NotImplementedError("TODO: section 2, stage 6")
+    if obs.waiting == 0:
+        quiet_since = mem.setdefault("quiet_since", obs.t)
+        if obs.t - quiet_since >= max(2 * DECIDE_EVERY, cold_s):
+            return max(MIN_WORKERS, current - 1)
+        return current
+
+    mem.pop("quiet_since", None)
+    elapsed = max(1.0, obs.t - prev_t)
+    queue_growth = (obs.waiting - prev_waiting) / elapsed
+    # With a backlog, approximate service over the interval at Ready capacity.
+    average_ready_rate = (prev_ready + obs.ready) / 2 * obs.capacity
+    arrival_rate = max(0.0, average_ready_rate + queue_growth)
+
+    # Only Ready replicas can serve the queue during startup. Starting replicas
+    # still count towards the target so a pending request is not repeated.
+    ready_rate = obs.ready * obs.capacity
+    projected_backlog = max(0.0, obs.waiting + (arrival_rate - ready_rate) * cold_s)
+    drain_window = max(DECIDE_EVERY, cold_s)
+    desired = math.ceil((arrival_rate + projected_backlog / drain_window) / obs.capacity)
+    return min(MAX_WORKERS, max(current, desired))
 
 
 POLICIES = {"cpu": policy_cpu, "queue": policy_queue}

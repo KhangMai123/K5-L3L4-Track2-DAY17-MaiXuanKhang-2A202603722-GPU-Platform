@@ -1,0 +1,11 @@
+{
+  "source": "bench_infer-batch64.json",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "valid": true,
+  "X_gpu_img_s": 5080.42438850136,
+  "batch": 64,
+  "p50_ms": 3.383699993719347,
+  "p95_ms": 4.0147049992810935,
+  "T_cold_s": 0.1967972999846097,
+  "time": 1796118406.6622372
+}

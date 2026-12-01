@@ -65,7 +65,7 @@ def infer_loader():
 
 def train_one_epoch(model, opt, loader, device) -> list[float]:
     model.train()
-    losses: list[torch.Tensor] = []
+    losses = []
     use_bf16 = device.type == "cuda" and torch.cuda.is_bf16_supported()
     for step, (x, y) in enumerate(loader):
         x, y = x.to(device), y.to(device)
@@ -74,11 +74,10 @@ def train_one_epoch(model, opt, loader, device) -> list[float]:
         opt.zero_grad()
         loss.backward()
         opt.step()
-        losses.append(loss.detach())
+        losses.append(loss.item())
         if step % 100 == 0:
-            recent = torch.stack(losses[-100:]).tolist()
-            print(f"  step {step:4d}  loss {np.mean(recent):.3f}")
-    return torch.stack(losses).tolist() if losses else []
+            print(f"  step {step:4d}  loss {np.mean(losses[-100:]):.3f}")
+    return losses
 
 
 def prepare_for_inference(model, device):

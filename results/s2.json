@@ -1,0 +1,130 @@
+{
+  "time": 1796118407.2868917,
+  "matrix": {
+    "n": 8,
+    "seconds": {
+      "w1/sequential": 1.4218499999842606,
+      "w1/threads": 1.4280632000009064,
+      "w1/processes": 0.5316502999921795,
+      "w1/async": 1.4071685000089929,
+      "w2/sequential": 1.0974684999964666,
+      "w2/threads": 0.14452760000131093,
+      "w2/processes": 0.4187062999990303,
+      "w2/async": 1.0981551999866497,
+      "w3/sequential": 6.807483999989927,
+      "w3/threads": 0.7677675999875646,
+      "w3/processes": 1.0174545999907423,
+      "w3/async": 0.8453563000075519
+    },
+    "time": 1796117590.1445632,
+    "fingerprint": {
+      "python": "3.11.18",
+      "os": "Windows 10",
+      "machine": "AMD64",
+      "cpu_count": 16,
+      "node_hash": "9bd88f2485ac",
+      "time": 1796117590.159416,
+      "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "driver": "621.40",
+        "memory": "8188 MiB",
+        "uuid_hash": "08af81a1fc6c"
+      },
+      "torch": "2.14.1+cu130",
+      "torch_cuda": "13.0",
+      "torch_hip": null,
+      "cuda_available": true,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "capability": [
+        8,
+        9
+      ],
+      "cudnn": 92400,
+      "mps_available": false
+    },
+    "predictions_sha": "2f03ba372c50d535",
+    "predictions_mtime": 1796117322.7832153
+  },
+  "scale_w1_processes": {
+    "w": "w1",
+    "mode": "processes",
+    "seconds": {
+      "1": 1.651982000010321,
+      "2": 0.956017000018619,
+      "4": 0.6340559000091162,
+      "8": 0.5306672000151593
+    },
+    "time": 1796117597.242699,
+    "fingerprint": {
+      "python": "3.11.18",
+      "os": "Windows 10",
+      "machine": "AMD64",
+      "cpu_count": 16,
+      "node_hash": "9bd88f2485ac",
+      "time": 1796117597.2602048,
+      "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "driver": "621.40",
+        "memory": "8188 MiB",
+        "uuid_hash": "08af81a1fc6c"
+      },
+      "torch": "2.14.1+cu130",
+      "torch_cuda": "13.0",
+      "torch_hip": null,
+      "cuda_available": true,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "capability": [
+        8,
+        9
+      ],
+      "cudnn": 92400,
+      "mps_available": false
+    }
+  },
+  "shard": {
+    "n": 4,
+    "total": 6000,
+    "processed_once": 6000,
+    "duplicates": 0,
+    "missing": 0,
+    "per_worker": {
+      "0": 1525,
+      "1": 1447,
+      "2": 1481,
+      "3": 1547
+    },
+    "per_worker_s": {
+      "0": 0.6844382999988738,
+      "1": 0.6489884000038728,
+      "2": 0.6610400000063237,
+      "3": 0.6808219000231475
+    },
+    "wall_s": 1.3835135000117589,
+    "imbalance": 1.0313333333333334,
+    "time": 1796117831.895647
+  },
+  "autoscale_cpu_sim": {
+    "seed": 1365,
+    "cold_s": 0.1967972999846097,
+    "p95_wait_s": 200,
+    "slo_violation_rate": 0.9545655050727834,
+    "worker_seconds": 286.0,
+    "late_task_seconds": 221305.0,
+    "cost": 44547.0,
+    "scale_changes": 0,
+    "served": 2267,
+    "time": 1796118406.884314
+  },
+  "autoscale_queue_sim": {
+    "seed": 1365,
+    "cold_s": 0.1967972999846097,
+    "p95_wait_s": 1,
+    "slo_violation_rate": 0.0,
+    "worker_seconds": 525.0,
+    "late_task_seconds": 0.0,
+    "cost": 525.0,
+    "scale_changes": 11,
+    "served": 2267,
+    "time": 1796118407.0963597
+  }
+}
