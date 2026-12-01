@@ -1,0 +1,22 @@
+# Adapter external.metrics.k8s.io cần xuất một giá trị tổng cho hàng đợi GPU.
+# Metric = số yêu cầu đang chờ / số yêu cầu chờ mục tiêu trên mỗi replica.
+# Cấu hình mẫu giữ ngưỡng số yêu cầu chờ ở phía adapter để chỉnh theo ngân sách SLO của ứng dụng.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: logix-vn-gpu-inference
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: logix-vn-gpu-inference
+  minReplicas: 1
+  maxReplicas: 2
+  metrics:
+    - type: External
+      external:
+        metric:
+          name: logix_gpu_queue_pressure
+        target:
+          type: AverageValue
+          averageValue: "1"

@@ -1,0 +1,97 @@
+app:
+  name: "LogiX-VN"
+  one_line: "Hệ thống AI phân loại ảnh kiện hàng cho nhân viên kho vận bằng ResNet-18."
+
+load:
+  peak_rps: 1000
+  peak_to_avg: 4
+  slo_p95_ms: 250
+  assumption_why: "Giả định hệ thống mở rộng từ 1 lên 100 camera, mỗi camera gửi tối đa 10 ảnh mỗi giây. Tải trung bình là 250 yêu cầu mỗi giây, giờ cao điểm kéo dài 2 giờ mỗi ngày. Mục tiêu P95 là 250 ms để hỗ trợ phân loại kiện hàng gần thời gian thực."
+
+tiers:
+  - name: "api-preprocessing"
+    kind: "Deployment"
+    bound: "cpu"
+    load_share: 1.0
+
+    # Giả định 4 worker, mỗi tác vụ mất 16 ms.
+    # Năng lực lý thuyết: 4 / 0.016 = 250 RPS.
+    per_replica_rps: 250
+    target_util: 0.7
+    replicas_peak: 6
+    replicas_min: 2
+
+    # Độ trễ trung bình giả định, cần kiểm chứng.
+    latency_s: 0.04
+    in_flight: 40
+    cold_start_s: 2
+    scale_signal: "cpu"
+    gpu:
+      type: "none"
+      per_replica: 0
+      sharing: "none"
+
+  - name: "gpu-inference"
+    kind: "Deployment"
+    bound: "gpu"
+    load_share: 1.0
+
+    # Sử dụng 25% throughput benchmark S1
+    # để dự phòng overhead khi phục vụ thực tế.
+    per_replica_rps: 1270.10609712534
+    target_util: 0.7
+    replicas_peak: 2
+    replicas_min: 1
+
+    # Độ trễ phục vụ giả định, cần kiểm chứng.
+    latency_s: 0.04
+    in_flight: 40
+
+    # Cold start của pod giả định là 5 giây.
+    # Cold start model đo tại S1 nằm trong evidence.
+    cold_start_s: 5
+    scale_signal: "queue_depth"
+    gpu:
+      type: "NVIDIA RTX 4060 8GB"
+      per_replica: 1
+      sharing: "dedicated"
+
+evidence:
+  from_s1:
+    X_gpu_img_s: 5080.42438850136
+    T_cold_s: 0.1967972999846097
+  from_s2:
+    queue_policy_p95_wait_s: 1
+    cpu_policy_p95_wait_s: 200
+
+cost:
+  # Đơn giá GPU giả định, không phải báo giá thực tế.
+  gpu_hour_usd: 0.4
+  gpu_hours_per_day_min: 24
+  gpu_hours_per_day_peak: 48
+
+  # Kịch bản 22 giờ chạy 1 GPU, 2 giờ chạy 2 GPU.
+  # Chi phí: 26 * 0.4 = 10.4 USD/ngày.
+  # Tải trung bình: 250 * 86400 request/ngày.
+  usd_per_1k_requests: 0.0004814814814814815
+
+failure_modes:
+  - what: "GPU hết VRAM khi kích thước batch ảnh quá lớn."
+    detect: "Theo dõi GPU memory utilization, lỗi CUDA OOM và số lần container khởi động lại."
+    respond: "Giảm kích thước batch, giới hạn số yêu cầu đồng thời và chuyển tác vụ sang replica GPU còn khả dụng."
+
+  - what: "Hàng đợi ảnh tăng đột biến trong giờ cao điểm."
+    detect: "Theo dõi queue depth, tốc độ tăng hàng đợi và P95 latency."
+    respond: "Tăng replica GPU dựa trên độ dài hàng đợi, chủ động mở rộng trước giờ cao điểm và giới hạn tốc độ tiếp nhận khi quá tải."
+
+  - what: "GPU worker chưa tải xong mô hình ResNet-18 nhưng nhận yêu cầu."
+    detect: "Kiểm tra readiness probe và trạng thái tải mô hình."
+    respond: "Chỉ chuyển yêu cầu tới worker đã sẵn sàng, giữ tác vụ trong hàng đợi cho đến khi worker mới hoàn tất khởi tạo."
+
+  - what: "Ảnh kiện hàng bị hỏng hoặc không đúng định dạng."
+    detect: "Theo dõi lỗi giải mã ảnh, kích thước ảnh bất thường và tỷ lệ request lỗi."
+    respond: "Kiểm tra dữ liệu ở tầng API, từ chối ảnh không hợp lệ và không đưa chúng vào hàng đợi GPU."
+
+  - what: "Một replica GPU ngừng hoạt động trong lúc phân loại kiện hàng."
+    detect: "Theo dõi heartbeat, liveness probe và số tác vụ chưa được xác nhận."
+    respond: "Đưa tác vụ chưa hoàn thành trở lại hàng đợi, chuyển sang replica khỏe mạnh và khởi tạo worker thay thế."
