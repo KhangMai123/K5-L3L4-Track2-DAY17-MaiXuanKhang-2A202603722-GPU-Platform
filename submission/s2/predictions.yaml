@@ -1,0 +1,8 @@
+# Section 2 · write this BEFORE `python run.py s2 matrix`. The run records when this file was saved.
+# check local suggests a worker count. Choose n_workers below before you predict.
+# matrix uses this count; an explicit --n must match it. Do not edit after measuring.
+# A number and one sentence of why. Wrong predictions cost nothing; missing reasoning does.
+n_workers: 8
+w1_route_cost:   {threads: 0.9, processes: 5.0, async: 0.9, why: "Processes nhanh nhất vì mỗi process có GIL riêng, tận dụng được nhiều nhân CPU dù có chi phí khởi tạo. Threads bị GIL hạn chế, còn async không có lợi thế đối với tác vụ tính toán bằng Python thuần."}  # threads 0.8–1.0x, processes 4.0–6.0x, async 0.8–1.0x
+w2_checksum:     {threads: 4.5, processes: 2.75, async: 0.9, why: "Threads có thể tận dụng nhiều nhân CPU vì thư viện C thực hiện SHA-256 giải phóng GIL khi xử lý dữ liệu đủ lớn, đồng thời ít tốn chi phí khởi tạo và truyền dữ liệu hơn processes. Async không giúp tăng đáng kể tốc độ tính toán."}  # threads 3.0–6.0x, processes 1.5–4.0x, async 0.8–1.0x
+w3_remote_call:  {threads: 6.75, processes: 5.25, async: 7.25, why: "Async và threads có thể xử lý nhiều yêu cầu đồng thời trong lúc chờ phản hồi socket. Async dự kiến hiệu quả nhất nhờ chi phí quản lý thấp, còn processes tốn thêm tài nguyên và thời gian khởi tạo."}  # threads 6.0–7.5x, processes 4.0–6.5x, async 6.5–8.0x
